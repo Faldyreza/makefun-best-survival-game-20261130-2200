@@ -1,0 +1,25 @@
+/* EMBERFALL page chrome: dark valley backdrop, centred canvas. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #10130c;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace, sans-serif;
+  overflow: hidden;
+}
+#stage {
+  line-height: 0;
+}
+canvas {
+  display: block;
+  background: #22301f;
+  border: 2px solid #3a4a2c;
+  border-radius: 6px;
+  cursor: crosshair;
+}
