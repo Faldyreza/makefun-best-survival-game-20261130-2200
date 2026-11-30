@@ -679,20 +679,23 @@ export function makeRenderer(canvas) {
     ctx.textAlign = 'center';
     ctx.fillText('WASD move · Mouse aim · Click chop / attack · E gather · Q eat · C craft · F campfire · Space dodge · M mute', VIEW_W / 2, VIEW_H - 8);
 
-    // Toast messages.
-    let ty = 120;
-    ctx.textAlign = 'center';
-    for (const toast of game.toasts) {
-      ctx.globalAlpha = clamp(toast.life, 0, 1);
-      ctx.fillStyle = 'rgba(10,14,10,0.7)';
-      const w = ctx.measureText(toast.text).width + 24;
-      ctx.fillRect(VIEW_W / 2 - w / 2, ty - 16, w, 22);
-      ctx.fillStyle = toast.color || '#ffe66d';
-      ctx.font = 'bold 13px monospace';
-      ctx.fillText(toast.text, VIEW_W / 2, ty);
-      ty += 26;
+    // Toast messages. Hidden on the end screens so they never ghost
+    // through the results overlay behind the title.
+    if (game.phase !== 'won' && game.phase !== 'lost') {
+      let ty = 120;
+      ctx.textAlign = 'center';
+      for (const toast of game.toasts) {
+        ctx.globalAlpha = clamp(toast.life, 0, 1);
+        ctx.fillStyle = 'rgba(10,14,10,0.7)';
+        const w = ctx.measureText(toast.text).width + 24;
+        ctx.fillRect(VIEW_W / 2 - w / 2, ty - 16, w, 22);
+        ctx.fillStyle = toast.color || '#ffe66d';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(toast.text, VIEW_W / 2, ty);
+        ty += 26;
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
   }
 
   function drawTitle(game) {
