@@ -643,6 +643,7 @@ export function createGame(canvas) {
   function frame(now) {
     const dt = Math.min(0.05, (now - game.time) / 1000 || 0.016) * game.timeScale;
     game.time = now;
+    game.frames = (game.frames || 0) + 1;
     if (game.phase === 'playing') update(dt);
     else if (game.phase === 'craft') updateCraft(dt);
     else if (game.phase === 'paused') {
@@ -681,6 +682,8 @@ export function createGame(canvas) {
     state() {
       return {
         phase: game.phase,
+        frames: game.frames || 0,
+        timeMs: game.time,
         night: game.night,
         clockFrac: game.clockFrac,
         phaseLabel: game.phaseLabel,
