@@ -737,6 +737,7 @@ export function createGame(canvas) {
         phase: game.phase,
         frames: game.frames || 0,
         timeMs: game.time,
+        lastError: game.lastError || null,
         night: game.night,
         clockFrac: game.clockFrac,
         phaseLabel: game.phaseLabel,
