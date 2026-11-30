@@ -154,6 +154,8 @@ export function stepWolf(wolf, player, world, dt, onBite) {
   }
 
   // Fire fear: circle just outside the light instead of charging in.
+  // Too close to the fire -> drift away from it (and the hunter beside it);
+  // too far out -> drift back toward the edge of the light, still circling.
   const afraid = (fireD < fear && d > 90) || (torchD < torchFear && d > 70);
   if (afraid) {
     wolf.state = 'circle';
@@ -161,7 +163,7 @@ export function stepWolf(wolf, player, world, dt, onBite) {
     const tangent = toPlayer + Math.PI / 2;
     const orbit = fireD < fear ? fireD : torchD;
     const want = fear + 24;
-    const radial = orbit < want ? 1 : -0.4;
+    const radial = orbit < want ? -1 : 0.4;
     const ax = Math.cos(tangent) * 0.8 + Math.cos(toPlayer) * radial;
     const ay = Math.sin(tangent) * 0.8 + Math.sin(toPlayer) * radial;
     moveWolf(wolf, Math.atan2(ay, ax), wolf.speed * 0.7, dt, world);
