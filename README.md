@@ -16,7 +16,8 @@ Serve `game/` with any static server (`node serve.ts`, then open http://localhos
 | --- | --- |
 | WASD / arrows | Move |
 | Mouse | Aim — click to chop, mine and attack |
-| E | Gather berries & fiber, collect traps, sleep in a shelter, eat when nothing is near |
+| E | Gather berries & fiber, collect traps, sleep in a shelter, cook at a fire |
+| Q | Eat the best food you carry (roast meat, then berries) |
 | C | Craft menu (or press 1–6) |
 | F | Build a campfire on the spot (5 wood + 3 stone) |
 | Space | Dodge-roll |

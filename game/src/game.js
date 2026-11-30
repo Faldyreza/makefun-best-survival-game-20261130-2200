@@ -566,6 +566,16 @@ export function createGame(canvas) {
     }
     if (input.wasPressed('f')) quickCampfire();
     if (input.wasPressed('e')) interact();
+    if (input.wasPressed('q')) {
+      const eaten = tryEat(game);
+      if (eaten.ok) {
+        audio.eat();
+        toast(`Ate ${eaten.what}.`, '#8ae08a');
+        refreshRecipes();
+      } else {
+        toast(eaten.reason, '#ddd');
+      }
+    }
     if (input.wasPressed('m')) {
       const muted = audio.toggleMute();
       toast(muted ? 'Sound muted.' : 'Sound on.', '#ddd');

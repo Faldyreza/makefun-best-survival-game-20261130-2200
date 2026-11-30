@@ -677,7 +677,7 @@ export function makeRenderer(canvas) {
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.font = '12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('WASD move · Mouse aim · Click chop / attack · E gather & eat · C craft · F campfire · Space dodge · M mute', VIEW_W / 2, VIEW_H - 8);
+    ctx.fillText('WASD move · Mouse aim · Click chop / attack · E gather · Q eat · C craft · F campfire · Space dodge · M mute', VIEW_W / 2, VIEW_H - 8);
 
     // Toast messages.
     let ty = 120;
@@ -713,8 +713,8 @@ export function makeRenderer(canvas) {
       'Wolves hunt in packs after dark. They fear fire — the Alpha does not.',
       'Eat berries, cook meat at the fire. Stay warm. Stay alive.',
       '',
-      'WASD move · Mouse aim · Click chop / attack · E gather & eat',
-      'C craft · F campfire · Space dodge-roll · Esc pause · M mute',
+      'WASD move · Mouse aim · Click chop / attack · E gather',
+      'Q eat · C craft · F campfire · Space dodge-roll · Esc pause · M mute',
       '',
       'Click or press Enter to begin',
     ];
