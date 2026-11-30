@@ -640,11 +640,11 @@ export function makeRenderer(canvas) {
     ctx.fillText(game.phaseLabel.toUpperCase(), cx, cy + 62);
     ctx.fillText(`${game.wolvesAlive} WOLVES`, cx, cy + 78);
 
-    // Bottom: inventory, 8 slots.
+    // Bottom: inventory, 8 slots. Kept clear of the hints line below it.
     const slotW = 52;
     const totalW = slotW * 8 + 14;
     const x0 = (VIEW_W - totalW) / 2;
-    const y0 = VIEW_H - 66;
+    const y0 = VIEW_H - 84;
     ctx.fillStyle = 'rgba(10,14,10,0.55)';
     ctx.fillRect(x0 - 7, y0 - 7, totalW + 14, slotW + 20);
     for (let i = 0; i < 8; i++) {
