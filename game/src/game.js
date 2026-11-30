@@ -369,66 +369,99 @@ export function createGame(canvas) {
     }
   }
 
+  // Context action (E): do the NEAREST thing in reach — pick a bush or a
+  // grass tuft, collect a caught trap, sleep in a shelter, cook at a fire —
+  // and eat only when nothing is in reach.
   function interact() {
     const p = game.player;
     const world = game.world;
-    // Berry bush.
+    const options = [];
     const bush = nearestNode(world.bushes.filter((b) => b.berries > 0), p.x, p.y, 70);
     if (bush) {
-      const n = bush.berries;
-      bush.berries = 0;
-      bush.regrow = 60;
-      addItem(game.inventory, 'berry', n);
-      game.stats.berries += n;
-      addScore(SCORE.perGather * n);
-      audio.pickup();
-      floater(bush.x, bush.y - 18, `+${n} Berry`, '#e87a95');
-      refreshRecipes();
-      return;
+      options.push({
+        d: dist(p.x, p.y, bush.x, bush.y),
+        run() {
+          const n = bush.berries;
+          bush.berries = 0;
+          bush.regrow = 60;
+          addItem(game.inventory, 'berry', n);
+          game.stats.berries += n;
+          addScore(SCORE.perGather * n);
+          audio.pickup();
+          floater(bush.x, bush.y - 18, `+${n} Berry`, '#e87a95');
+          refreshRecipes();
+        },
+      });
     }
-    // Fiber grass.
     const tuft = nearestNode(world.grass.filter((g) => g.fiber > 0), p.x, p.y, 60);
     if (tuft) {
-      tuft.fiber = 0;
-      addItem(game.inventory, 'fiber', 1);
-      game.stats.fiber += 1;
-      addScore(SCORE.perGather);
-      audio.pickup();
-      floater(tuft.x, tuft.y - 14, '+1 Fiber', '#d9c25e');
-      refreshRecipes();
-      return;
+      options.push({
+        d: dist(p.x, p.y, tuft.x, tuft.y),
+        run() {
+          tuft.fiber = 0;
+          addItem(game.inventory, 'fiber', 1);
+          game.stats.fiber += 1;
+          addScore(SCORE.perGather);
+          audio.pickup();
+          floater(tuft.x, tuft.y - 14, '+1 Fiber', '#d9c25e');
+          refreshRecipes();
+        },
+      });
     }
-    // Caught trap: collect the meat.
     for (const trap of world.traps) {
       if (trap.caught && dist(p.x, p.y, trap.x, trap.y) < 80) {
-        addItem(game.inventory, 'meat', 1);
-        game.stats.rabbits += 1;
-        addScore(SCORE.perRabbit);
-        audio.pickup();
-        floater(trap.x, trap.y - 18, '+1 Meat (rabbit)', '#e8a04c');
-        trap.caught = null;
-        trap.armed = true;
-        refreshRecipes();
-        return;
+        options.push({
+          d: dist(p.x, p.y, trap.x, trap.y),
+          run() {
+            addItem(game.inventory, 'meat', 1);
+            game.stats.rabbits += 1;
+            addScore(SCORE.perRabbit);
+            audio.pickup();
+            floater(trap.x, trap.y - 18, '+1 Meat (rabbit)', '#e8a04c');
+            trap.caught = null;
+            trap.armed = true;
+            refreshRecipes();
+          },
+        });
       }
     }
-    // Shelter: sleep through the night.
     for (const shelter of world.shelters) {
       if (dist(p.x, p.y, shelter.x, shelter.y) < 80) {
-        if (!isNight()) {
-          toast('The shelter is for sleeping through the night.', '#ddd');
-          return;
-        }
-        sleepInShelter();
-        return;
+        options.push({
+          d: dist(p.x, p.y, shelter.x, shelter.y),
+          run() {
+            if (!isNight()) {
+              toast('The shelter is for sleeping through the night.', '#ddd');
+              return;
+            }
+            sleepInShelter();
+          },
+        });
       }
     }
-    // Cook at a campfire.
-    const cooked = tryCook(game);
-    if (cooked.ok) {
-      audio.craft();
-      toast(cooked.what, '#ffe66d');
-      refreshRecipes();
+    if (game.inventory.meat > 0) {
+      for (const fire of world.campfires) {
+        if (fire.lit && dist(p.x, p.y, fire.x, fire.y) < 110) {
+          options.push({
+            d: dist(p.x, p.y, fire.x, fire.y),
+            run() {
+              const cooked = tryCook(game);
+              if (cooked.ok) {
+                audio.craft();
+                toast(cooked.what, '#ffe66d');
+                refreshRecipes();
+              } else {
+                toast(cooked.reason, '#ddd');
+              }
+            },
+          });
+          break;
+        }
+      }
+    }
+    if (options.length > 0) {
+      options.sort((a, b) => a.d - b.d);
+      options[0].run();
       return;
     }
     // Nothing to interact with: eat.
