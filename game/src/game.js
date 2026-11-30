@@ -773,6 +773,9 @@ export function createGame(canvas) {
     setStat(name, value) {
       if (name in game.player) game.player[name] = value;
     },
+    clearWolves() {
+      game.wolves.length = 0;
+    },
     give(item, n) {
       addItem(game.inventory, item, n);
       refreshRecipes();
