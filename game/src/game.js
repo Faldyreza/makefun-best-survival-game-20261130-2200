@@ -654,6 +654,18 @@ export function createGame(canvas) {
     const dt = Math.min(0.05, (now - game.time) / 1000 || 0.016) * game.timeScale;
     game.time = now;
     game.frames = (game.frames || 0) + 1;
+    try {
+      tick(dt, now);
+    } catch (err) {
+      // One bad frame must never freeze the game: record it and keep going.
+      game.lastError = String(err && err.message ? err.message : err);
+      if (typeof console !== 'undefined' && console.error) console.error('EMBERFALL frame error:', err);
+    }
+    input.endFrame();
+    requestAnimationFrame(frame);
+  }
+
+  function tick(dt, now) {
     if (game.phase === 'playing') update(dt);
     else if (game.phase === 'craft') updateCraft(dt);
     else if (game.phase === 'paused') {
@@ -678,8 +690,6 @@ export function createGame(canvas) {
     game.phaseLabel = phaseLabel();
     game.wolvesAlive = game.wolves.length;
     renderer.render(game, now / 1000);
-    input.endFrame();
-    requestAnimationFrame(frame);
   }
 
   resetRun();

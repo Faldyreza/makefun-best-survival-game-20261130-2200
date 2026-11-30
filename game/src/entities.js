@@ -46,7 +46,7 @@ export function makeWolf(x, y, alpha) {
 }
 
 export function makeRabbit(x, y) {
-  return { x, y, vx: 0, vy: 0, hp: RABBIT.hp, hopTimer: Math.random() * 2, state: 'idle', stateTimer: Math.random() * 3 };
+  return { x, y, vx: 0, vy: 0, hp: RABBIT.hp, hopTimer: Math.random() * 2, state: 'idle', stateTimer: Math.random() * 3, fleeX: x, fleeY: y };
 }
 
 // Distance from a point to the nearest lit campfire (0 when standing in it).
@@ -208,9 +208,14 @@ export function stepRabbit(rabbit, player, wolves, dt, rng) {
   if (threat && threatD < RABBIT.fleeRadius) {
     rabbit.state = 'flee';
     rabbit.stateTimer = 0.8;
+    // Remember where the threat was: the rabbit keeps running from that
+    // spot even after the threat itself has moved out of range (threat
+    // becomes null then, and reading its position would crash the loop).
+    rabbit.fleeX = threat.x;
+    rabbit.fleeY = threat.y;
   }
   if (rabbit.state === 'flee') {
-    const a = angleTo(threat.x, threat.y, rabbit.x, rabbit.y);
+    const a = angleTo(rabbit.fleeX, rabbit.fleeY, rabbit.x, rabbit.y);
     rabbit.vx = Math.cos(a) * RABBIT.hopSpeed;
     rabbit.vy = Math.sin(a) * RABBIT.hopSpeed;
     if (rabbit.stateTimer <= 0) rabbit.state = 'idle';
