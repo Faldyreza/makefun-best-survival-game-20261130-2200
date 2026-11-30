@@ -1,7 +1,8 @@
 // Everything the player sees: the valley, the creatures, the firelight
 // and the HUD — all drawn procedurally on one canvas, no image assets.
 
-import { WORLD, ITEM_INFO, SLOTS } from './config.js';
+import { WORLD, ITEM_INFO } from './config.js';
+import { SLOTS } from './crafting.js';
 import { makeNoise, clamp } from './random.js';
 
 const VIEW_W = 1280;

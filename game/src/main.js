@@ -1,5 +1,5 @@
 // EMBERFALL boot: size the canvas, build the game, hand it the frame loop.
-import { createGame } from './src/game.js';
+import { createGame } from './game.js';
 
 const canvas = document.getElementById('game');
 canvas.width = 1280;
