@@ -142,10 +142,12 @@ function stageShot(name) {
       });
     }
   };
+  const aimAt = (wx, wy) => { G.mouse.wx = wx; G.mouse.wy = wy; };
   if (name === 'cover') {
     G.cycle = 0.68; G.dayNum = 1; stock(); campAt(1200, 1180);
     circleWolves(2, 1200, 1180); p.torchLit = true; G.torchFuel = 70;
     G.score = 320; G.kills = 1; G.gathered = { wood: 22, stone: 9, berry: 8, fiber: 9, meat: 1 };
+    aimAt(1200 + Math.cos(-0.6) * WOLF_ORBIT, 1180 + Math.sin(-0.6) * WOLF_ORBIT);
   } else if (name === 'day') {
     G.cycle = 0.3; G.dayNum = 1; stock();
     G.inv = { wood: 8, stone: 4, berry: 3, fiber: 3, meat: 0, cooked: 0, torch: 0, spear: 1 };
@@ -153,8 +155,10 @@ function stageShot(name) {
     const tree = G.nodes.trees[0];
     p.x = tree.x; p.y = tree.y + 46; p.face = -Math.PI / 2;
     tree.hp = 2;
-    G.swings.push({ angle: -Math.PI / 2, arc: 1.5, reach: 112, t: 0.18 });
+    G.stagedSwing = { angle: -Math.PI / 2, arc: 1.5, reach: 112 };
+    G.swings.push({ ...G.stagedSwing, t: 0.18, staged: true });
     G.score = 120;
+    aimAt(tree.x, tree.y);
   } else if (name === 'night') {
     G.cycle = 0.8; G.dayNum = 2; stock(); campAt(1200, 1180);
     circleWolves(3, 1200, 1180);
@@ -166,8 +170,10 @@ function stageShot(name) {
     });
     p.torchLit = true; G.torchFuel = 70;
     p.face = -0.5;
-    G.swings.push({ angle: -0.5, arc: 2.62, reach: 175, t: 0.18 });
+    G.stagedSwing = { angle: -0.5, arc: 2.62, reach: 175 };
+    G.swings.push({ ...G.stagedSwing, t: 0.18, staged: true });
     G.score = 640; G.kills = 3;
+    aimAt(1200 + Math.cos(0.5) * 190, 1180 + Math.sin(0.5) * 190);
   } else if (name === 'win') {
     G.cycle = 0.02; G.dayNum = 4; G.nightsSurvived = 3;
     G.score = 3840; G.kills = 7; G.craftedN = 6;
@@ -278,8 +284,12 @@ function step(dt) {
     if (G.floats[i].t > 1.1) G.floats.splice(i, 1);
   }
   for (let i = G.swings.length - 1; i >= 0; i--) {
+    if (G.swings[i].staged) { G.swings[i].t = 0.18; continue; }
     G.swings[i].t -= dt;
     if (G.swings[i].t <= 0) G.swings.splice(i, 1);
+  }
+  if (G.stagedSwing && !G.swings.some((s) => s.staged)) {
+    G.swings.push({ ...G.stagedSwing, t: 0.18, staged: true });
   }
 
   // Camera follows the hunter.
