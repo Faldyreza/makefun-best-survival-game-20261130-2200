@@ -4,12 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMBERFALL — Survive Three Nights</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./css/ember.css">
 </head>
 <body>
 <div id="stage">
   <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="meters">
+      <div class="meter"><span class="meter-label">❤ Health</span><div class="bar"><div id="bar-hp" class="fill hp"></div></div><span id="num-hp" class="meter-num">100</span></div>
+      <div class="meter"><span class="meter-label">🍖 Hunger</span><div class="bar"><div id="bar-hunger" class="fill hunger"></div></div><span id="num-hunger" class="meter-num">100</span></div>
+      <div class="meter"><span class="meter-label">🔥 Warmth</span><div class="bar"><div id="bar-warmth" class="fill warmth"></div></div><span id="num-warmth" class="meter-num">100</span></div>
+    </div>
+    <div id="clockbox">
+      <div id="dial"><div id="dial-sun">☀</div><div id="dial-moon">☾</div><div id="dial-hand"></div></div>
+      <div id="clock-text">Day 1 · Morning</div>
+      <div id="night-text">Night 1 of 3</div>
+    </div>
+    <div id="scorebox">
+      <div id="score">Score 0</div>
+      <div id="wolves">🐺 Wolves slain 0</div>
+    </div>
+    <div id="toasts"></div>
+    <div id="invbar"></div>
+    <div id="hints">WASD move · Click chop / attack · E gather · Q eat · C craft · F campfire · Space roll</div>
+  </div>
+
+  <div id="craftmenu" class="hidden">
+    <h2>Craft — Ember's Kit</h2>
+    <div id="craftrows"></div>
+    <div class="craft-foot">Click a row or press 1–6 · C closes</div>
+  </div>
+
+  <div id="title" class="overlay">
+    <h1>EMBERFALL</h1>
+    <p class="tagline">Gather by day. Keep the fire lit. Survive three nights of wolves.</p>
+    <p class="story">You are Ember, hunter of the flame, alone in the Ashen Valley.
+      Chop wood, mine stone, pick berries — and before dark, raise a campfire:
+      its light is the only thing the wolves fear. On the third night the Alpha comes.</p>
+    <button id="start-btn">🔥 Begin — Survive Night 1</button>
+    <p class="controls">WASD move · Mouse aim + click chop / thrust · E gather &amp; interact · Q eat<br>
+      C craft · F campfire · Space dodge-roll · Esc pause · R restart · M mute</p>
+    <p class="fine">An original game — art, sound and music made by its own code. No network, no assets.</p>
+  </div>
+
+  <div id="endscreen" class="overlay hidden">
+    <h1 id="end-title">NIGHT 3 SURVIVED</h1>
+    <p id="end-sub" class="tagline"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn">↻ Play again (R)</button>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <h1>Paused</h1>
+    <p class="tagline">The valley waits. The fire does not.</p>
+    <button id="resume-btn">Resume (Esc)</button>
+  </div>
 </div>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="./js/boot.js"></script>
 </body>
 </html>
