@@ -1,91 +1,39 @@
-/* EMBERFALL — HUD and menu styling. One art with the world: ember orange,
-   pine green, parchment. No webfonts, no images, no network. */
+/* EMBERFALL v3 — HUD + craft menu styling, one art with the world. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #10140f; height: 100%; overflow: hidden; }
-body { font-family: "Trebuchet MS", Verdana, sans-serif; color: #f3e6c8; }
-#stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; }
-#game { display: block; width: 1280px; height: 720px; background: #0c1410; }
-.hidden { display: none !important; }
-
-#hud { position: absolute; inset: 0; pointer-events: none; }
-#meters { position: absolute; top: 12px; left: 12px; width: 300px; }
-.meter { display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
-  text-shadow: 0 1px 2px #000; }
-.meter-label { width: 74px; font-size: 13px; font-weight: bold; }
-.bar { flex: 1; height: 14px; background: rgba(0,0,0,.55); border: 1px solid #6b5433;
-  border-radius: 7px; overflow: hidden; }
-.fill { height: 100%; transition: width .25s; }
-.fill.hp { background: linear-gradient(#ff7a5c, #c22e1a); }
-.fill.hunger { background: linear-gradient(#ffc46b, #d07f16); }
-.fill.warmth { background: linear-gradient(#ffb347, #ff5e1a); }
-.meter-num { width: 30px; font-size: 13px; font-weight: bold; text-align: right; }
-
-#clockbox { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  text-align: center; text-shadow: 0 1px 3px #000; }
-#dial { position: relative; width: 92px; height: 46px; margin: 0 auto 2px;
-  border: 2px solid #8a6f3f; border-bottom: none; border-radius: 46px 46px 0 0;
-  background: rgba(0,0,0,.45); overflow: hidden; }
-#dial-sun, #dial-moon { position: absolute; font-size: 17px; line-height: 1; }
-#dial-sun { left: 8px; top: 20px; }
-#dial-moon { right: 8px; top: 20px; }
-#dial-hand { position: absolute; left: 50%; bottom: 0; width: 2px; height: 40px;
-  background: #ffd97a; transform-origin: bottom center; }
-#clock-text { font-size: 15px; font-weight: bold; }
-#night-text { font-size: 12px; color: #ffd97a; }
-
-#scorebox { position: absolute; top: 12px; right: 12px; text-align: right;
-  text-shadow: 0 1px 3px #000; }
-#score { font-size: 19px; font-weight: bold; color: #ffe9a8; }
-#wolves { font-size: 13px; margin-top: 2px; }
-
-#toasts { position: absolute; left: 50%; top: 96px; transform: translateX(-50%);
-  text-align: center; }
-.toast { font-size: 16px; font-weight: bold; color: #ffe9a8;
-  text-shadow: 0 2px 4px #000; margin-bottom: 3px; }
-
-#invbar { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
-  display: flex; gap: 6px; }
-.slot { width: 62px; padding: 5px 2px 4px; text-align: center;
-  background: rgba(10,14,8,.72); border: 1px solid #6b5433; border-radius: 6px; }
-.slot .ico { font-size: 19px; line-height: 1.1; }
-.slot .nm { font-size: 10px; color: #d8c9a3; }
-.slot .ct { font-size: 14px; font-weight: bold; color: #fff; }
-.slot.empty { opacity: .45; }
-.slot.equipped { border-color: #ffb347; box-shadow: 0 0 8px rgba(255,179,71,.7); }
-#hints { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center;
-  font-size: 12px; color: #cfc0a0; text-shadow: 0 1px 2px #000; }
-
-#craftmenu { position: absolute; top: 110px; left: 50%; transform: translateX(-50%);
-  width: 520px; background: rgba(16,20,12,.94); border: 2px solid #8a6f3f;
-  border-radius: 10px; padding: 14px 16px; pointer-events: auto; z-index: 5; }
-#craftmenu h2 { font-size: 19px; color: #ffb347; margin-bottom: 10px; }
-.craft-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px;
-  border-bottom: 1px solid #3a2f1c; cursor: pointer; }
-.craft-row:hover { background: rgba(255,179,71,.12); }
-.craft-row .key { width: 24px; height: 24px; line-height: 24px; text-align: center;
-  background: #2c2414; border: 1px solid #8a6f3f; border-radius: 4px; font-weight: bold; }
-.craft-row .cico { font-size: 22px; width: 30px; text-align: center; }
-.craft-row .cname { flex: 1; }
-.craft-row .cname b { font-size: 15px; }
-.craft-row .cname span { display: block; font-size: 11px; color: #bfae8a; }
-.craft-row .ccost { font-size: 12px; color: #ffd97a; white-space: nowrap; }
-.craft-row.cant { opacity: .45; }
-.craft-row.cant .ccost { color: #e06a5a; }
-.craft-foot { margin-top: 8px; font-size: 12px; color: #bfae8a; text-align: center; }
-
-.overlay { position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center;
-  background: radial-gradient(ellipse at center, rgba(20,16,8,.55), rgba(5,6,4,.88));
-  z-index: 10; padding: 40px; }
-.overlay h1 { font-size: 64px; letter-spacing: 6px; color: #ffb347;
-  text-shadow: 0 0 24px rgba(255,120,20,.55), 0 3px 0 #5a2c00; }
-.overlay .tagline { font-size: 19px; color: #ffe9a8; margin: 10px 0 14px; }
-.overlay .story { max-width: 640px; font-size: 15px; line-height: 1.55; color: #e6d9b8; }
-.overlay button { margin-top: 22px; font-size: 19px; font-weight: bold; cursor: pointer;
-  color: #1c1206; background: linear-gradient(#ffd97a, #ff9a2e); border: none;
-  border-radius: 10px; padding: 13px 30px; box-shadow: 0 4px 0 #8a4d00; }
-.overlay button:hover { filter: brightness(1.08); }
-.overlay .controls { margin-top: 20px; font-size: 13px; line-height: 1.6; color: #cfc0a0; }
-.overlay .fine { margin-top: 14px; font-size: 11px; color: #9a8c6c; }
-#end-stats { margin-top: 8px; font-size: 16px; line-height: 1.9; color: #ffe9a8; }
-#end-stats b { color: #ffb347; }
+body { background: #10160e; color: #f2ead8; font-family: 'Segoe UI', system-ui, sans-serif; }
+#wrap { position: relative; width: 1280px; max-width: 100vw; margin: 0 auto; }
+#game { display: block; width: 100%; height: auto; background: #3d6b35; cursor: crosshair; }
+#hud { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; padding: 10px 12px; }
+.hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.meters { display: flex; flex-direction: column; gap: 5px; width: 320px; }
+.meter { display: flex; align-items: center; gap: 6px; text-shadow: 0 1px 2px #000; }
+.meter-label { width: 74px; font-size: 13px; font-weight: 700; }
+.meter-bar { flex: 1; height: 14px; background: rgba(0,0,0,0.6); border: 1px solid #000; border-radius: 7px; overflow: hidden; }
+.meter-fill { height: 100%; transition: width 0.2s; }
+.meter-num { width: 28px; font-size: 13px; font-weight: 700; text-align: right; }
+.clock-box { text-align: right; text-shadow: 0 1px 3px #000; background: rgba(0,0,0,0.45); padding: 6px 10px; border-radius: 8px; }
+.clock { font-size: 20px; font-weight: 800; color: #ffd23f; }
+.night-line { font-size: 13px; color: #fff; margin-top: 2px; }
+.inventory { display: flex; gap: 6px; margin-top: 8px; }
+.slot { width: 74px; background: rgba(0,0,0,0.55); border: 1px solid #6b5a3a; border-radius: 6px; padding: 4px 2px; text-align: center; }
+.slot-icon { font-size: 18px; display: block; }
+.slot-count { font-size: 16px; font-weight: 800; color: #ffd23f; }
+.slot-name { display: block; font-size: 10px; color: #ddd; }
+.hint { margin-top: 8px; font-size: 11px; color: #e8e0c8; text-shadow: 0 1px 2px #000; background: rgba(0,0,0,0.35); display: inline-block; padding: 3px 8px; border-radius: 5px; }
+.error { margin-top: 6px; font-size: 13px; font-weight: 700; color: #ff8a7a; text-shadow: 0 1px 2px #000; }
+#craft-menu { display: none; position: absolute; left: 50%; top: 90px; transform: translateX(-50%); width: 620px; background: rgba(12, 18, 10, 0.94); border: 2px solid #ffb347; border-radius: 10px; padding: 14px 16px; z-index: 5; }
+#craft-menu.open { display: block; }
+#craft-menu h2 { font-size: 18px; color: #ffd23f; margin-bottom: 10px; }
+.craft-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.craft-row:hover { background: rgba(255, 179, 71, 0.15); border-color: #ffb347; }
+.craft-row.afford .craft-cost { color: #7ddb6a; }
+.craft-row.poor { opacity: 0.55; }
+.craft-row.poor .craft-cost { color: #ff8a7a; }
+.craft-name { width: 170px; font-weight: 700; font-size: 14px; }
+.craft-key { color: #9be7ff; font-size: 12px; }
+.craft-desc { flex: 1; font-size: 12px; color: #ddd; }
+.craft-cost { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.craft-close { margin-top: 8px; font-size: 12px; color: #aaa; text-align: center; }
+#about { width: 1280px; max-width: 100vw; margin: 0 auto; padding: 18px 14px 40px; }
+#about h1 { color: #ffb347; letter-spacing: 2px; }
+#about p { margin-top: 8px; line-height: 1.55; color: #ddd8c8; }

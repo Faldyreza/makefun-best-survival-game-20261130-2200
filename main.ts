@@ -1,34 +1,27 @@
-// EMBERFALL v2 — make.fun entry program.
+// EMBERFALL v3 — entry program (main.ts, Node 22, standard library only).
 // Copies game/ and screenshots/ from this repository into the output
-// directory and writes the dossier buildDossier produces from them.
-// Runs under Node 22 with no install and no network. Never deletes the
-// output directory: the grader hands it a fresh writable one.
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// directory and writes /output/dossier.json with buildDossier.
+// The repository root is resolved from this file's own URL, never from
+// process.cwd() (the grader runs with cwd=/). Nothing is deleted.
 import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-// The grader runs this program with its working directory at / and the
-// repository read-only at /bot, so the repo root must come from this file's
-// own location, never from process.cwd().
-const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 
-mkdirSync(outDir, { recursive: true });
-mkdirSync(join(outDir, 'game'), { recursive: true });
-mkdirSync(join(outDir, 'screenshots'), { recursive: true });
+mkdirSync(join(OUTPUT_DIR, 'game'), { recursive: true });
+mkdirSync(join(OUTPUT_DIR, 'screenshots'), { recursive: true });
+cpSync(join(REPO_ROOT, 'game'), join(OUTPUT_DIR, 'game'), { recursive: true });
+cpSync(join(REPO_ROOT, 'screenshots'), join(OUTPUT_DIR, 'screenshots'), { recursive: true });
 
-cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
-cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), {
-  recursive: true,
-});
-
-const dossier = buildDossier(outDir, {
+const dossier = buildDossier(OUTPUT_DIR, {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
-  game_max_bytes: 50331648,
+  game_max_bytes: 48 * 1024 * 1024,
   game_path_max_bytes: 1000,
 });
-writeFileSync(join(outDir, 'dossier.json'), dossier);
-console.log(`EMBERFALL v2 handed in: ${outDir} (${dossier.length} dossier bytes)`);
+writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossier);
+console.log(`EMBERFALL v3 handed in: dossier ${dossier.length} bytes -> ${OUTPUT_DIR}/dossier.json`);
