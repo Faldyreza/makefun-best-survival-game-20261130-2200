@@ -156,16 +156,19 @@ export function stepWolf(wolf, player, world, dt, onBite) {
   // Fire fear: circle just outside the light instead of charging in.
   // Too close to the fire -> drift away from it (and the hunter beside it);
   // too far out -> drift back toward the edge of the light, still circling.
-  // The orbit sits just inside spear reach for a hunter standing by the
-  // fire (wolf ~100px away on the near side vs spear range 104), so the
-  // spear can actually answer circling wolves instead of never reaching.
+  // The orbit radius is a deliberate safety margin: a hunter standing up
+  // to 70px from the fire keeps circling wolves beyond the 90px attack
+  // line (194 - 70 = 124). A tighter orbit (run 14-17: fear - 20) put the
+  // near-side wolf at ~80px, inside the attack line, and the night-3 pack
+  // mauled the player at the fire three runs straight. The spear still
+  // answers wolves that lunge in to bite — it is a defence, not a farm.
   const afraid = (fireD < fear && d > 90) || (torchD < torchFear && d > 70);
   if (afraid) {
     wolf.state = 'circle';
     const toPlayer = angleTo(wolf.x, wolf.y, player.x, player.y);
     const tangent = toPlayer + Math.PI / 2;
     const orbit = fireD < fear ? fireD : torchD;
-    const want = fear - 20;
+    const want = fear + 24;
     const radial = orbit < want ? -1 : 0.4;
     const ax = Math.cos(tangent) * 0.8 + Math.cos(toPlayer) * radial;
     const ay = Math.sin(tangent) * 0.8 + Math.sin(toPlayer) * radial;
