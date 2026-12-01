@@ -61,7 +61,7 @@ export function logEvent(msg) {
 }
 
 export function addFloater(x, y, text, color) {
-  G.floaters.push({ x, y, text, life: 1.4, color: color || '#fff' });
+  G.floaters.push({ x, y, text, life: 1.4, maxLife: 1.4, color: color || '#fff' });
 }
 
 export function isNight() {
@@ -151,31 +151,38 @@ export function stageShot(mode) {
       { x: cx - 130, y: cy + 130, armed: true },
       { x: cx + 140, y: cy + 120, armed: true },
     ];
+    // snared wolf: HP 3 so the trap (2 dmg) would leave it alive, 28px off
+    // the trap so it does NOT trigger live — it stays visible, snared.
+    // Circling wolves sit ON the 150px orbit, inside the firelight.
     G.wolves = [
-      { x: cx - 130, y: cy + 118, hp: 1, alpha: false, mode: 'snared', angle: 0, speed: 122, biteCd: 0, snareT: 2.2, flashT: 0.4, lungeT: 0 },
-      { x: cx + 190, y: cy - 150, hp: 2, alpha: false, mode: 'circle', angle: 0.6, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0 },
-      { x: cx - 230, y: cy - 120, hp: 2, alpha: false, mode: 'circle', angle: 2.4, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0 },
+      { x: cx - 102, y: cy + 130, hp: 3, alpha: false, mode: 'snared', angle: 0, speed: 122, biteCd: 0, snareT: 5, flashT: 0, lungeT: 0 },
+      { x: cx + 150, y: cy - 40, hp: 2, alpha: false, mode: 'circle', angle: 2.55, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0, orbitDir: 0 },
+      { x: cx - 150, y: cy - 40, hp: 2, alpha: false, mode: 'circle', angle: 0.59, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0, orbitDir: 0 },
     ];
-    G.thrownSpear = { x: cx - 60, y: cy + 150, vx: 0, vy: 0, stuck: true, flown: 210 };
+    G.thrownSpear = { x: cx - 40, y: cy + 140, vx: 0, vy: 0, stuck: true, flown: 210 };
     p.facing = Math.atan2(cy + 130 - p.y, cx - 130 - p.x);
     p.swingT = 0.25; p.swingAngle = p.facing;
-    addFloater(cx - 130, cy + 90, 'JEBAKAN MEMICU! -2', '#ffd23f');
-    addFloater(cx - 60, cy + 130, 'TOMBAK TERLEMPAR!', '#9be7ff');
-    G.score = 1210; G.kills = 7;
+    // long-life floaters: they must still be visible when the shot is taken
+    G.floaters.push({ x: cx - 130, y: cy + 70, text: 'JEBAKAN MEMICU! -2', life: 30, maxLife: 30, color: '#ffd23f' });
+    G.floaters.push({ x: cx - 40, y: cy + 100, text: 'TOMBAK TERLEMPAR!', life: 30, maxLife: 30, color: '#9be7ff' });
+    G.score = 1235; G.kills = 8; G.throwHits = 1; G.throws = 1; G.trapTriggers = 1;
+    G.nightSpawned = true; // no extra pack may spawn into the staged scene
   } else if (mode === 'night') {
     G.clockFrac = 0.72; G.night = 2;
     G.spikeTraps = [{ x: cx + 60, y: cy + 150, armed: true }];
     G.wolves = [
-      { x: cx + 60, y: cy + 138, hp: 1, alpha: false, mode: 'snared', angle: 0, speed: 122, biteCd: 0, snareT: 1.8, flashT: 0.3, lungeT: 0 },
-      { x: cx + 200, y: cy - 140, hp: 2, alpha: false, mode: 'circle', angle: 0.4, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0 },
-      { x: cx - 210, y: cy - 130, hp: 2, alpha: false, mode: 'lunge', angle: 0, speed: 122, biteCd: 0.5, snareT: 0, flashT: 0, lungeT: 0.3 },
-      { x: cx - 260, y: cy + 60, hp: 2, alpha: false, mode: 'approach', angle: 0, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0 },
+      { x: cx + 88, y: cy + 150, hp: 3, alpha: false, mode: 'snared', angle: 0, speed: 122, biteCd: 0, snareT: 5, flashT: 0, lungeT: 0 },
+      { x: cx + 150, y: cy - 40, hp: 2, alpha: false, mode: 'circle', angle: 2.55, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0, orbitDir: 0 },
+      { x: cx - 120, y: cy - 80, hp: 2, alpha: false, mode: 'circle', angle: 0.98, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0, orbitDir: 0 },
+      { x: cx + 130, y: cy - 80, hp: 2, alpha: false, mode: 'circle', angle: 2.20, speed: 122, biteCd: 0, snareT: 0, flashT: 0, lungeT: 0, orbitDir: 0 },
     ];
-    G.thrownSpear = { x: cx + 120, y: cy - 60, vx: 300, vy: -180, stuck: false, flown: 120 };
-    p.facing = Math.atan2(cy - 140 - p.y, cx + 200 - p.x);
+    G.thrownSpear = { x: cx + 90, y: cy + 60, vx: 0, vy: 0, stuck: true, flown: 180 };
+    p.facing = Math.atan2(cy - 40 - p.y, cx + 150 - p.x);
     p.swingT = 0.3; p.swingAngle = p.facing;
-    addFloater(cx + 60, cy + 110, 'SERIGALA TERJEBAK!', '#ffd23f');
-    G.score = 640; G.kills = 4;
+    G.floaters.push({ x: cx + 60, y: cy + 100, text: 'SERIGALA TERJEBAK!', life: 30, maxLife: 30, color: '#ffd23f' });
+    G.floaters.push({ x: cx + 90, y: cy + 30, text: 'TOMBAK TERLEMPAR!', life: 30, maxLife: 30, color: '#9be7ff' });
+    G.score = 665; G.kills = 5; G.throwHits = 1; G.throws = 1; G.trapTriggers = 1;
+    G.nightSpawned = true; // no extra pack may spawn into the staged scene
   } else if (mode === 'win') {
     G.phase = 'won'; G.night = 3; G.clockFrac = 0.02;
     G.score = 1839; G.kills = 10; G.gathered = 64; G.crafted = 8;

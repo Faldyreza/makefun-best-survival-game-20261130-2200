@@ -38,11 +38,12 @@ export function render() {
   for (const t of G.trees) if (t.alive) drawTree(t, camX, camY);
   for (const f of G.campfires) drawCampfire(f, camX, camY);
   for (const r of G.rabbits) drawRabbit(r, camX, camY);
+  drawLighting(camX, camY);
+  // characters AFTER the darkness: the threat stays readable at night
   if (G.thrownSpear) drawThrownSpear(G.thrownSpear, camX, camY);
   for (const w of G.wolves) drawWolf(w, camX, camY);
   drawPlayer(camX, camY);
   drawFloaters(camX, camY);
-  drawLighting(camX, camY);
   drawMinimap();
   if (G.phase === 'title') drawTitle();
   if (G.phase === 'won') drawEnd(true);
@@ -240,19 +241,26 @@ function drawWolf(w, camX, camY) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(w.angle);
-  ctx.fillStyle = flash ? '#ffffff' : (w.alpha ? '#5c3a3a' : '#6a6f75');
-  ctx.beginPath(); ctx.ellipse(0, 0, 26 * s, 13 * s, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(24 * s, 0, 11 * s, 0, Math.PI * 2); ctx.fill();
+  // light body + dark outline: the threat must read at a glance, even shrunk
+  ctx.fillStyle = flash ? '#ffffff' : (w.alpha ? '#8a5555' : '#9aa1a8');
+  ctx.strokeStyle = '#2c2f33';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, 0, 26 * s, 13 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(24 * s, 0, 11 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(28 * s, -8 * s); ctx.lineTo(34 * s, -14 * s); ctx.lineTo(34 * s, -4 * s); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(28 * s, 8 * s); ctx.lineTo(34 * s, 14 * s); ctx.lineTo(34 * s, 4 * s); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-24 * s, -6 * s); ctx.lineTo(-36 * s, -10 * s); ctx.lineTo(-34 * s, 0); ctx.closePath(); ctx.fill();
   ctx.restore();
-  // glowing eyes — the night threat
+  // glowing eyes — the night threat (with a halo so they shine through dark)
   const eyeA = w.angle;
+  ctx.save();
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = w.alpha ? '#ff2e2e' : '#ffe14d';
   ctx.fillStyle = w.alpha ? '#ff2e2e' : '#ffe14d';
   const ex = x + Math.cos(eyeA) * 28 * s, ey = y + Math.sin(eyeA) * 28 * s;
-  ctx.beginPath(); ctx.arc(ex + Math.cos(eyeA + 1.2) * 4, ey + Math.sin(eyeA + 1.2) * 4, 2.6 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(ex + Math.cos(eyeA - 1.2) * 4, ey + Math.sin(eyeA - 1.2) * 4, 2.6 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex + Math.cos(eyeA + 1.2) * 4, ey + Math.sin(eyeA + 1.2) * 4, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex + Math.cos(eyeA - 1.2) * 4, ey + Math.sin(eyeA - 1.2) * 4, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
   if (w.alpha) {
     ctx.fillStyle = '#ff5c5c'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('ALPHA', x, y - 30 * s);
@@ -330,9 +338,10 @@ function drawFloaters(camX, camY) {
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
   for (const f of G.floaters) {
+    const age = (f.maxLife || 1.4) - f.life; // rise 20px/s from birth, never drop
     ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
     ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x - camX, f.y - camY - (1.4 - f.life) * 30);
+    ctx.fillText(f.text, f.x - camX, f.y - camY - age * 20);
   }
   ctx.globalAlpha = 1;
 }
@@ -354,17 +363,17 @@ function drawLighting(camX, camY) {
   };
   for (const f of G.campfires) {
     const fl = 1 + Math.sin(G.timeMs / 200) * 0.08;
-    hole(f.x - camX, f.y - camY, FIRE_LIGHT * fl);
+    hole(f.x - camX, f.y - camY, FIRE_LIGHT * 1.3 * fl); // wide pool: the 150px wolf orbit stays lit
   }
   const p = G.player;
-  hole(p.x - camX, p.y - camY, p.hasTorch ? 150 : 70);
+  hole(p.x - camX, p.y - camY, p.hasTorch ? 190 : 90);
   darkCtx.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCanvas, 0, 0);
 }
 
 function drawMinimap() {
   const mw = 150, mh = 112;
-  const x0 = VIEW_W - mw - 14, y0 = 14;
+  const x0 = VIEW_W - mw - 14, y0 = VIEW_H - mh - 14; // bottom-right: never covers the clock box
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.fillRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
   ctx.fillStyle = '#2c4a26';
@@ -384,7 +393,7 @@ function drawMinimap() {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
   ctx.strokeRect(x0, y0, mw, mh);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('PETA', x0, y0 + mh + 14);
+  ctx.fillText('PETA', x0, y0 - 6);
 }
 
 function panel(x, y, w, h) {
@@ -418,33 +427,33 @@ function drawTitle() {
 function drawEnd(won) {
   ctx.fillStyle = 'rgba(5, 8, 20, 0.6)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  panel(VIEW_W / 2 - 300, 150, 600, 320);
+  panel(VIEW_W / 2 - 300, 200, 600, 320);
   ctx.textAlign = 'center';
   if (won) {
     ctx.fillStyle = '#ffd23f';
     ctx.font = 'bold 52px sans-serif';
-    ctx.fillText('MALAM 3 BERTAHAN!', VIEW_W / 2, 230);
+    ctx.fillText('MALAM 3 BERTAHAN!', VIEW_W / 2, 280);
     ctx.fillStyle = '#fff';
     ctx.font = '22px sans-serif';
-    ctx.fillText('Ember selamat dari lembah. Api tetap menyala.', VIEW_W / 2, 272);
+    ctx.fillText('Ember selamat dari lembah. Api tetap menyala.', VIEW_W / 2, 322);
   } else {
     ctx.fillStyle = '#ff5c5c';
     ctx.font = 'bold 52px sans-serif';
-    ctx.fillText('EMBER PADAM...', VIEW_W / 2, 230);
+    ctx.fillText('EMBER PADAM...', VIEW_W / 2, 280);
     ctx.fillStyle = '#fff';
     ctx.font = '22px sans-serif';
-    ctx.fillText(G.loseCause || 'Lembah menelanmu.', VIEW_W / 2, 272);
+    ctx.fillText(G.loseCause || 'Lembah menelanmu.', VIEW_W / 2, 322);
   }
   ctx.fillStyle = '#9be7ff';
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(`SKOR: ${Math.round(G.score)}`, VIEW_W / 2, 322);
+  ctx.fillText(`SKOR: ${Math.round(G.score)}`, VIEW_W / 2, 372);
   ctx.fillStyle = '#fff';
   ctx.font = '18px sans-serif';
-  ctx.fillText(`Malam: ${G.night}  •  Serigala dibunuh: ${G.kills}  •  Terkumpul: ${G.gathered}  •  Craft: ${G.crafted}`, VIEW_W / 2, 358);
-  ctx.fillText(`Lemparan tombak kena: ${G.throwHits}/${G.throws}  •  Jebakan memicu: ${G.trapTriggers}x`, VIEW_W / 2, 386);
+  ctx.fillText(`Malam: ${G.night}  •  Serigala dibunuh: ${G.kills}  •  Terkumpul: ${G.gathered}  •  Craft: ${G.crafted}`, VIEW_W / 2, 408);
+  ctx.fillText(`Lemparan tombak kena: ${G.throwHits}/${G.throws}  •  Jebakan memicu: ${G.trapTriggers}x`, VIEW_W / 2, 436);
   ctx.fillStyle = '#cfe8ff';
   ctx.font = '16px sans-serif';
-  ctx.fillText('Tekan R untuk main lagi', VIEW_W / 2, 428);
+  ctx.fillText('Tekan R untuk main lagi', VIEW_W / 2, 478);
 }
 
 function drawPaused() {
