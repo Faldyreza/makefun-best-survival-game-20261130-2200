@@ -5,9 +5,13 @@
 // output directory: the grader hands it a fresh writable one.
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const repoRoot = process.cwd();
+// The grader runs this program with its working directory at / and the
+// repository read-only at /bot, so the repo root must come from this file's
+// own location, never from process.cwd().
+const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 
 mkdirSync(outDir, { recursive: true });
