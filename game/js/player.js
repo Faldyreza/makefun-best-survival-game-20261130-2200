@@ -188,6 +188,10 @@ export function die(cause) {
 export function clickWorld(tx, ty) {
   const p = G.player;
   if (G.phase !== 'playing') return;
+  // clicking ON a wolf always means attack it (never chop a nearby tree)
+  for (const w of G.wolves) {
+    if (Math.hypot(w.x - tx, w.y - ty) < 50) { spearThrust(tx, ty); return; }
+  }
   // nearest resource within reach?
   const reach = 130;
   let best = null; let bd = Infinity; let kind = null;
@@ -202,6 +206,7 @@ export function clickWorld(tx, ty) {
     if (d < 40 && Math.hypot(r.x - p.x, r.y - p.y) < reach + 30 && d < bd) { best = r; bd = d; kind = 'rock'; }
   }
   if (kind) {
+    G.lastError = null;
     p.facing = Math.atan2(best.y - p.y, best.x - p.x);
     if (kind === 'tree') {
       best.hp -= 1; sfx.chop();

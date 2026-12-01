@@ -85,8 +85,8 @@ export function updateWolves(dt) {
 
     if (w.mode === 'snared') {
       // struggle in place, barely moving
-    } else if (playerNearFire && dFire > WOLF_CIRCLE_R - 25) {
-      // afraid of the fire: orbit it, watching the player
+    } else if (playerNearFire && dFire > WOLF_CIRCLE_R - 25 && dFire < 280) {
+      // afraid of the fire: orbit it, watching the player (only once close in)
       w.mode = 'circle';
       const ang = Math.atan2(w.y - fire.y, w.x - fire.x) + w.orbitDir * 0.55 * dt;
       const r = WOLF_CIRCLE_R + Math.sin(G.timeMs / 900 + w.angle) * 14;

@@ -38,6 +38,7 @@ export function craft(index) {
   if (!r) return false;
   if (!canAfford(r.cost)) { G.lastError = 'Kurang bahan: ' + r.name; return false; }
   pay(r.cost);
+  G.lastError = null;
   G.crafted++;
   G.score += 15;
   const p = G.player;

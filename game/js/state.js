@@ -120,7 +120,7 @@ export function installDebugHook() {
       else if (k === 'hunger') G.player.hunger = v;
       else if (k === 'warmth') G.player.warmth = v;
     },
-    clearWolves() { G.wolves.length = 0; G.nightSpawned = true; },
+    clearWolves() { G.wolves.length = 0; G.nightSpawned = false; }, // pack respawns next frame while it is night
     spawnWolf(alpha) {
       const a = Math.random() * Math.PI * 2;
       const w = {
