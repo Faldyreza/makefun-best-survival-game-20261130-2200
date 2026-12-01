@@ -427,9 +427,9 @@ function drawPlayer(ctx, x, y, G, t) {
       ctx.lineTo(hx + Math.cos(a) * len, hy + Math.sin(a) * len); ctx.stroke();
       ctx.fillStyle = '#d8d8d8';
       ctx.beginPath();
-      ctx.moveTo(hx + Math.cos(a) * (len + 9), hy + Math.sin(a) * (len + 9));
-      ctx.lineTo(hx + Math.cos(a + 2.6) * len, hy + Math.sin(a + 2.6) * len);
-      ctx.lineTo(hx + Math.cos(a - 2.6) * len, hy + Math.sin(a - 2.6) * len);
+      ctx.moveTo(hx + Math.cos(a) * (len + 10), hy + Math.sin(a) * (len + 10));
+      ctx.lineTo(hx + Math.cos(a + 0.45) * len, hy + Math.sin(a + 0.45) * len);
+      ctx.lineTo(hx + Math.cos(a - 0.45) * len, hy + Math.sin(a - 0.45) * len);
       ctx.closePath(); ctx.fill();
     }
     // torch flame in the off hand

@@ -128,7 +128,7 @@ function stageShot(name) {
     G.structures.fires.push({ x: fx, y: fy, fuel: 999 });
     G.structures.shelters.push({ x: fx - 78, y: fy + 42, usedTonight: false });
     G.structures.walls.push({ x: fx + 66, y: fy - 30, hp: 3 });
-    G.structures.traps.push({ x: fx + 96, y: fy + 44, caught: false });
+    G.structures.traps.push({ x: fx + 170, y: fy + 150, caught: false });
     p.x = fx; p.y = fy + 52; p.face = -Math.PI / 2;
   };
   const circleWolves = (n, fx, fy) => {
@@ -182,6 +182,7 @@ function stageShot(name) {
   G.phase = 'playing';
   G.hud.showPlaying();
   G.staged = name;
+  prevFrac = G.frac; // staged time must not trip the dusk/dawn crossings
 }
 
 // --- the loop ---
